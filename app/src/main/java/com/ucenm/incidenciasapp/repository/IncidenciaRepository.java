@@ -6,6 +6,8 @@ import com.ucenm.incidenciasapp.model.Departamento;
 import com.ucenm.incidenciasapp.model.Incidencia;
 import com.ucenm.incidenciasapp.model.IncidenciaRequest;
 import com.ucenm.incidenciasapp.model.ResultadoPaginado;
+import com.ucenm.incidenciasapp.model.ImagenBase64Request;
+import okhttp3.MultipartBody;
 
 import java.io.IOException;
 import java.util.List;
@@ -50,6 +52,40 @@ public class IncidenciaRepository {
 
     public Call<Void> eliminar(int id, ResultCallback<Void> callback) {
         return ejecutar(api.eliminar(id), callback);
+    }
+
+    public Call<Void> subirImagenBase64(int id, String nombreArchivo, String imagenBase64,
+                                        ResultCallback<Void> callback) {
+        return ejecutar(api.subirImagenBase64(id, new ImagenBase64Request(nombreArchivo, imagenBase64)),
+                callback);
+    }
+
+    public Call<Void> subirVideo(int id, MultipartBody.Part archivo, ResultCallback<Void> callback) {
+        return ejecutar(api.subirVideo(id, archivo), callback);
+    }
+
+    public Call<Void> eliminarImagen(int id, ResultCallback<Void> callback) {
+        return ejecutar(api.eliminarImagen(id), callback);
+    }
+
+    public Call<Void> eliminarVideo(int id, ResultCallback<Void> callback) {
+        return ejecutar(api.eliminarVideo(id), callback);
+    }
+
+    public Call<ResponseBody> comprobarVideo(int id, final ResultCallback<Boolean> callback) {
+        return ejecutar(api.comprobarVideo(id), new ResultCallback<ResponseBody>() {
+            @Override
+            public void onSuccess(ResponseBody cuerpo) {
+                if (cuerpo != null) cuerpo.close(); // solo importaba el código de respuesta
+                callback.onSuccess(true);
+            }
+
+            @Override
+            public void onError(ApiError error) {
+                if (error.getCodigo() == 404) callback.onSuccess(false);
+                else callback.onError(error);
+            }
+        });
     }
 
     public Call<List<Departamento>> departamentos(boolean forzar,

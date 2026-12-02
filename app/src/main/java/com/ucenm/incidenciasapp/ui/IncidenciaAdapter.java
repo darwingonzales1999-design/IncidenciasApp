@@ -3,12 +3,15 @@ package com.ucenm.incidenciasapp.ui;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.ucenm.incidenciasapp.R;
+import com.ucenm.incidenciasapp.api.MediaUrls;
 import com.ucenm.incidenciasapp.model.Incidencia;
 
 import java.util.ArrayList;
@@ -57,6 +60,13 @@ public class IncidenciaAdapter extends RecyclerView.Adapter<IncidenciaAdapter.VH
         holder.tvEstado.setText(Estados.etiqueta(i.getEstado()));
         holder.tvEstado.setTextColor(Estados.color(i.getEstado()));
         holder.tvFecha.setText(Formato.fecha(i.getFechaReporte()));
+        Glide.with(holder.itemView)
+                .load(MediaUrls.imagen(i.getId()))
+                .signature(MediaUrls.firma())
+                .placeholder(R.drawable.ic_image_placeholder)
+                .error(R.drawable.ic_image_placeholder)
+                .centerCrop()
+                .into(holder.ivMiniatura);
         holder.itemView.setOnClickListener(v -> listener.alTocar(i));
     }
 
@@ -66,6 +76,7 @@ public class IncidenciaAdapter extends RecyclerView.Adapter<IncidenciaAdapter.VH
     }
 
     static class VH extends RecyclerView.ViewHolder {
+        final ImageView ivMiniatura;
         final TextView tvTitulo;
         final TextView tvDepartamento;
         final TextView tvEstado;
@@ -73,6 +84,7 @@ public class IncidenciaAdapter extends RecyclerView.Adapter<IncidenciaAdapter.VH
 
         VH(@NonNull View itemView) {
             super(itemView);
+            ivMiniatura = itemView.findViewById(R.id.ivMiniatura);
             tvTitulo = itemView.findViewById(R.id.tvTitulo);
             tvDepartamento = itemView.findViewById(R.id.tvDepartamento);
             tvEstado = itemView.findViewById(R.id.tvEstado);

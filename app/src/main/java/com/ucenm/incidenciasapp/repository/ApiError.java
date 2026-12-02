@@ -14,6 +14,8 @@ public class ApiError {
         NO_ENCONTRADO,     // 404
         CONFLICTO,         // 409
         SERVIDOR,          // 5xx
+        ARCHIVO_GRANDE,    // 413
+        FORMATO_NO_PERMITIDO, // 415
         DESCONOCIDO
     }
 
@@ -38,6 +40,8 @@ public class ApiError {
             case DATOS_INVALIDOS: return "Datos no válidos";
             case NO_ENCONTRADO: return "No encontrado";
             case CONFLICTO: return "Registro duplicado";
+            case ARCHIVO_GRANDE: return "Archivo demasiado grande";
+            case FORMATO_NO_PERMITIDO: return "Formato no permitido";
             case SERVIDOR: return "Error del servidor";
             default: return "Error";
         }
@@ -70,6 +74,14 @@ public class ApiError {
                 return new ApiError(Tipo.CONFLICTO, codigo,
                         detalle != null ? detalle
                                 : "Ya existe un registro con esos datos.");
+            case 413:
+                return new ApiError(Tipo.ARCHIVO_GRANDE, codigo,
+                        detalle != null ? detalle
+                                : "El archivo es demasiado grande. La imagen puede pesar hasta 5 MB y el video hasta 30 MB.");
+            case 415:
+                return new ApiError(Tipo.FORMATO_NO_PERMITIDO, codigo,
+                        detalle != null ? detalle
+                                : "Formato no permitido. Imagen: JPG, PNG o WebP. Video: MP4.");
             default:
                 if (codigo >= 500) {
                     return new ApiError(Tipo.SERVIDOR, codigo,
